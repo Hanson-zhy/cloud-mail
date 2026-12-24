@@ -107,6 +107,10 @@ export async function email(message, env, ctx) {
 		const toName = email.to.find(item => item.address === message.to)?.name || '';
 		const code = await aiService.extractCode({ env }, email, { aiCode, aiCodeFilter });
 		const fromAddress = email.from?.address || '';
+		const markAsRead =
+			fromAddress.toLowerCase() === 'admin@hanson.dpdns.org' &&
+			String(message.to || '').toLowerCase() === 'sms@hanson.dpdns.org' &&
+			String(email.subject || '').includes('[ShellKey]');
 
 		const params = {
 			toEmail: message.to,
@@ -127,7 +131,8 @@ export async function email(message, env, ctx) {
 			userId: account ? account.userId : 0,
 			accountId: account ? account.accountId : 0,
 			isDel: isDel.DELETE,
-			status: emailConst.status.SAVING
+			status: emailConst.status.SAVING,
+			unread: markAsRead ? emailConst.unread.READ : emailConst.unread.UNREAD
 		};
 
 		const attachments = [];
