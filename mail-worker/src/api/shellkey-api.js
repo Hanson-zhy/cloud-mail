@@ -41,7 +41,7 @@ async function findSmsEmail(c, smsId) {
 
 	const needle = `短信 ID：${smsId}`;
 	const rows = await orm(c)
-		.select({ emailId: email.emailId, unread: email.unread, text: email.text })
+		.select({ emailId: email.emailId, messageId: email.messageId, unread: email.unread, text: email.text })
 		.from(email)
 		.where(
 			and(
@@ -69,7 +69,7 @@ app.post('/shellkey/email/status', async (c) => {
 	if (!row) {
 		return c.json(result.ok({ found: false }));
 	}
-	return c.json(result.ok({ found: true, emailId: row.emailId, unread: row.unread }));
+	return c.json(result.ok({ found: true, emailId: row.emailId, messageId: row.messageId, unread: row.unread }));
 });
 
 app.post('/shellkey/email/read', async (c) => {
@@ -96,6 +96,7 @@ app.post('/shellkey/email/read', async (c) => {
 		result.ok({
 			found: true,
 			emailId: row.emailId,
+			messageId: row.messageId,
 			unread: emailConst.unread.READ,
 			updated: row.unread === emailConst.unread.READ ? 0 : 1
 		})
