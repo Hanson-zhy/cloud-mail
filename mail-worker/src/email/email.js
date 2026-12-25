@@ -107,10 +107,19 @@ export async function email(message, env, ctx) {
 		const toName = email.to.find(item => item.address === message.to)?.name || '';
 		const code = await aiService.extractCode({ env }, email, { aiCode, aiCodeFilter });
 		const fromAddress = email.from?.address || '';
+		const shellKeyHeader =
+			Array.isArray(email.headers) &&
+			email.headers.some(
+				(item) =>
+					String(item?.key || '').toLowerCase() === 'x-shellkey-sms' &&
+					String(item?.value || '').trim() === '1'
+			);
 		const markAsRead =
 			fromAddress.toLowerCase() === 'admin@hanson.dpdns.org' &&
 			String(message.to || '').toLowerCase() === 'sms@hanson.dpdns.org' &&
-			String(email.subject || '').includes('[ShellKey]');
+			(shellKeyHeader ||
+				String(email.subject || '').startsWith('新短信-') ||
+				String(email.subject || '').includes('[ShellKey]'));
 
 		const params = {
 			toEmail: message.to,
